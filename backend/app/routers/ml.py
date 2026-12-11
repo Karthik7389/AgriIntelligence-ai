@@ -13,6 +13,7 @@ from app.ml.feature_engineering import leakage_audit, TARGET
 from app.ml.model_registry import list_model_versions
 from app.services.analytics_engine import opportunity_score
 from app.services.training_orchestrator import start_training_async
+from app.services.bootstrap import ensure_data_loaded, ensure_model_ready
 
 router = APIRouter(prefix="/api/ml", tags=["ml"])
 
@@ -54,15 +55,9 @@ class OptimizeRequest(BaseModel):
 
 
 def _require_model():
+    ensure_model_ready()
     if state.pipeline is None:
-        from app.ml.model_registry import load_best_model
-        loaded = load_best_model()
-        if not loaded:
-            raise HTTPException(400, "No trained model found. Please train first.")
-        state.pipeline = loaded["pipeline"]
-        state.best_model_name = loaded["metadata"].get("best_model_name")
-        state.feature_cols = loaded["metadata"].get("feature_cols")
-        state.training_dist = loaded["metadata"].get("training_dist", {})
+        raise HTTPException(400, "No trained model found. Please train first.")
     if state.integrated_df is None:
         raise HTTPException(400, "Data not loaded. Call /api/data/load-demo first.")
 
@@ -141,6 +136,7 @@ async def optimize(req: OptimizeRequest):
 async def recommend(State: str, Season: Optional[str] = None,
                     Crop_Year: Optional[int] = None,
                     n: int = 10):
+    ensure_data_loaded()
     if state.integrated_df is None:
         raise HTTPException(400, "Data not loaded.")
     df = state.integrated_df
@@ -155,6 +151,7 @@ async def recommend(State: str, Season: Optional[str] = None,
 
 @router.get("/performance")
 async def model_performance():
+    ensure_model_ready()
     results = state.training_results
     if not results:
         from app.ml.model_registry import load_best_model
@@ -195,6 +192,7 @@ async def model_performance():
 
 @router.get("/explain/global")
 async def global_explanation():
+    ensure_model_ready()
     if state.global_importance:
         return state.global_importance
     if state.pipeline and state.feature_cols and state.train_df is not None:
@@ -231,6 +229,7 @@ async def model_versions():
 
 @router.get("/historical-bounds")
 async def historical_bounds(crop: str, state_name: str = None):
+    ensure_data_loaded()
     if state.integrated_df is None:
         raise HTTPException(400, "Data not loaded.")
     bounds = get_historical_bounds(state.integrated_df, crop, state_name or "")

@@ -5,7 +5,7 @@ numpy==1.26.4
 scikit-learn==1.5.0
 xgboost==2.0.3
 lightgbm==4.3.0
-catboost==1.2.5
+# catboost==1.2.5  # Optional (345 MB); omitted for serverless bundle size limits
 shap==0.45.1
 joblib==1.4.2
 python-multipart==0.0.9

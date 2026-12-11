@@ -4,12 +4,25 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = BACKEND_DIR.parent
+IS_VERCEL = bool(os.getenv("VERCEL"))
+
+# Prefer repo-root data/ in local dev; fall back to bundled backend/data/ on Vercel
+if (REPO_DIR / "data" / "crop_yield.csv").exists():
+    BASE_DIR = REPO_DIR
+else:
+    BASE_DIR = BACKEND_DIR
+
 DATA_DIR = BASE_DIR / "data"
 MODELS_DIR = BASE_DIR / "models"
-REPORTS_DIR = BASE_DIR / "reports"
 
-DATABASE_URL = f"sqlite:///{DATA_DIR}/agriintelligence.db"
+TMP_BASE = Path("/tmp/agriintelligence")
+WRITABLE_DATA_DIR = (TMP_BASE / "data") if IS_VERCEL else DATA_DIR
+WRITABLE_MODELS_DIR = (TMP_BASE / "models") if IS_VERCEL else MODELS_DIR
+REPORTS_DIR = (TMP_BASE / "reports") if IS_VERCEL else (BASE_DIR / "reports")
+
+DATABASE_URL = f"sqlite:///{WRITABLE_DATA_DIR}/agriintelligence.db"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 

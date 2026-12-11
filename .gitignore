@@ -23,9 +23,11 @@ env/
 # (Note: models/model_v3_*.pkl is >200 MB, exceeding GitHub's 100 MB limit.
 # Models can be trained locally via the Model Lab or backend training pipeline.)
 models/*.pkl
+backend/models/*.pkl
 catboost_info/
 backend/catboost_info/
 data/*.db
+backend/data/*.db
 
 # Duplicate / Raw Archive Bundle (CSVs are already extracted in data/)
 archive (10)/

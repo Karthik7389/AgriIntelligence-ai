@@ -6,11 +6,13 @@ from fastapi import APIRouter, HTTPException, Query
 from typing import Optional, List
 from app.state import state
 from app.services import analytics_engine as ae
+from app.services.bootstrap import ensure_data_loaded
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 
 
 def _require_data():
+    ensure_data_loaded()
     if state.integrated_df is None:
         raise HTTPException(400, "Data not loaded. Call /api/data/load-demo first.")
     return state.integrated_df

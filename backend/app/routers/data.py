@@ -10,13 +10,15 @@ from app.state import state
 from app.services.data_loader import load_crop_yield, load_soil, load_weather
 from app.services.data_integrator import get_lineage
 from app.services.training_orchestrator import start_training_async
-from app.config import DATA_DIR, MAX_UPLOAD_SIZE_MB
+from app.services.bootstrap import ensure_data_loaded
+from app.config import WRITABLE_DATA_DIR, MAX_UPLOAD_SIZE_MB
 
 router = APIRouter(prefix="/api/data", tags=["data"])
 
 
 @router.get("/status")
 async def data_status():
+    ensure_data_loaded()
     return {
         "data_loaded": state.data_loaded,
         "is_training": state.is_training,
@@ -50,7 +52,8 @@ async def upload_dataset(dataset_type: str, file: UploadFile = File(...)):
 
     names = {"crop": "crop_yield.csv", "soil": "state_soil_data.csv",
              "weather": "state_weather_data_1997_2020.csv"}
-    dest = DATA_DIR / names[dataset_type]
+    WRITABLE_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    dest = WRITABLE_DATA_DIR / names[dataset_type]
     dest.write_bytes(content)
 
     # Validate
@@ -75,6 +78,7 @@ async def upload_dataset(dataset_type: str, file: UploadFile = File(...)):
 
 @router.get("/summary")
 async def data_summary():
+    ensure_data_loaded()
     if state.integrated_df is None:
         raise HTTPException(400, "Data not loaded. Call /api/data/load-demo first.")
     df = state.integrated_df
@@ -90,6 +94,7 @@ async def data_summary():
 
 @router.get("/quality")
 async def data_quality():
+    ensure_data_loaded()
     if state.quality_reports is None:
         raise HTTPException(400, "Data not loaded yet.")
     return state.quality_reports
@@ -97,6 +102,7 @@ async def data_quality():
 
 @router.get("/integration")
 async def integration_report():
+    ensure_data_loaded()
     if state.integration_report is None:
         raise HTTPException(400, "Data not integrated yet.")
     return state.integration_report
@@ -111,6 +117,7 @@ async def data_lineage():
 async def raw_data(dataset: str = "integrated", page: int = 1,
                    page_size: int = 100, search: str = None,
                    crop: str = None, state_filter: str = None):
+    ensure_data_loaded()
     dfs = {
         "integrated": state.integrated_df,
         "crop": state.crop_df,

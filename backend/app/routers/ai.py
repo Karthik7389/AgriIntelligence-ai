@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from typing import Optional
 from app.state import state
 from app.services.ai_analyst import ask
+from app.services.bootstrap import ensure_data_loaded
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
 
@@ -16,6 +17,7 @@ class AskRequest(BaseModel):
 
 @router.post("/ask")
 async def ask_ai(req: AskRequest):
+    ensure_data_loaded()
     if state.integrated_df is None:
         raise HTTPException(400, "Data not loaded. Call /api/data/load-demo first.")
     result = ask(

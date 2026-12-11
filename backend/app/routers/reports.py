@@ -6,11 +6,13 @@ from fastapi.responses import StreamingResponse
 from typing import Optional
 from app.state import state
 from app.services import analytics_engine as ae
+from app.services.bootstrap import ensure_data_loaded
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 
 
 def _require_data():
+    ensure_data_loaded()
     if state.integrated_df is None:
         raise HTTPException(400, "Data not loaded.")
     return state.integrated_df

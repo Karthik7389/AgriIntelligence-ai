@@ -2,9 +2,9 @@ from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, 
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from datetime import datetime
-from app.config import DATABASE_URL, DATA_DIR
+from app.config import DATABASE_URL, WRITABLE_DATA_DIR
 
-DATA_DIR.mkdir(parents=True, exist_ok=True)
+WRITABLE_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
