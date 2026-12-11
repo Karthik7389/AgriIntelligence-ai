@@ -142,7 +142,7 @@ export default function TopNav() {
           </div>
 
           <a
-            href="http://localhost:8000/docs"
+            href={`${(process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000').replace(/\/+$/, '')}/docs`}
             target="_blank"
             rel="noreferrer"
             className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-blue-400 bg-slate-900/60 border border-slate-700/50 px-2.5 py-1 rounded-lg transition-colors"
