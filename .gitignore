@@ -1,0 +1,39 @@
+# Dependencies & Build Artifacts
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Large ML Binaries, Training Logs & Local Databases
+# (Note: models/model_v3_*.pkl is >200 MB, exceeding GitHub's 100 MB limit.
+# Models can be trained locally via the Model Lab or backend training pipeline.)
+models/*.pkl
+catboost_info/
+backend/catboost_info/
+data/*.db
+
+# Duplicate / Raw Archive Bundle (CSVs are already extracted in data/)
+archive (10)/
+archive (10).zip
+
+# Generated Reports & OS/Office Temp Files
+reports/*
+!reports/.gitkeep
+~$*.pptx
+.DS_Store
+Thumbs.db
